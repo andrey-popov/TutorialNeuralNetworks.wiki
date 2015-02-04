@@ -119,3 +119,23 @@ root -q -b "$ROOTSYS/tmva/test/mvas.C(\"infoTutorialTrain.root\", 3)"
 root -q -b "$ROOTSYS/tmva/test/efficiencies.C(\"infoTutorialTrain.root\")"
 ```
 The produced figures are saved in the `plots/` subdirectory.
+
+
+### Step 7. Add a BFGS neural network and a projective likelihood discriminator
+
+Same factory can include several MVA methods. Add a neural network trained with the BFGS algorithm with weight decay regularisation:
+```C++
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BFGS_WeightDecay",
+ "VarTransform=Norm:TrainingMethod=BFGS:NeuronType=tanh:HiddenLayers=20:EstimatorType=CE:"
+ "NCycles=100:TestRate=1:UseRegulator=True");
+```
+Most of parameters were already used for the backpropagation neural network. The only new one is the `UseRegulator` flag, which turns on the weight decay regularisation. As each iteration of the BFGS algorithm is slower than in gradient descent, the number of epochs is decreased to 100 so that training time stays within one minute approximately. However, it is visible that the training does not have enough time to reach the optimal point, which means that in a real-life application one would perform a longer training.
+
+Usage of neural networks is only motivated when there is a significant dependence between different input variables. Otherwise the multidimensional probability density can be factorised, and the simple product of 1D likelihoods will be sufficient. Since such discriminator can be constructed easily and is very fast to train, it never hurts to add it:
+```C++
+factory.BookMethod(TMVA::Types::kLikelihood, jobName + "_Likelihood");
+```
+
+### Run the final program
+
+The program is complete now. Run it. Inspect its standard output and run the three TMVA scripts to produce some plots.
