@@ -1,0 +1,3 @@
+# Tutorial
+
+This page contains step-by-step instructions for the tutorial on artificial neural networks in TMVA. In order to follow it, you need an access to a computer with a recent version of [ROOT](http://root.cern.ch) installed (and the TMVA package as a part of it). Start by checking out the tutorial's repository as explained in the [README](https://github.com/andrey-popov/TutorialNeuralNetworks).
