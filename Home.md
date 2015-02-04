@@ -117,6 +117,7 @@ TMVA comes with several scripts that produce (arguably) nicely decorated plots o
 root -q -b "$ROOTSYS/tmva/test/variables.C(\"infoTutorialTrain.root\")"
 root -q -b "$ROOTSYS/tmva/test/mvas.C(\"infoTutorialTrain.root\", 3)"
 root -q -b "$ROOTSYS/tmva/test/efficiencies.C(\"infoTutorialTrain.root\")"
+root -q -b "$ROOTSYS/tmva/test/annconvergencetest.C(\"infoTutorialTrain.root\")"
 ```
 The produced figures are saved in the `plots/` subdirectory.
 
@@ -138,4 +139,4 @@ factory.BookMethod(TMVA::Types::kLikelihood, jobName + "_Likelihood");
 
 ### Run the final program
 
-The program is complete now. Run it. Inspect its standard output and run the three TMVA scripts to produce some plots.
+The program is complete now. Run it. Inspect its standard output and run the four TMVA scripts to produce some plots.
