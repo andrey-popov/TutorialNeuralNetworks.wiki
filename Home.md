@@ -77,7 +77,7 @@ factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP",
  "BPMode=sequential:NCycles=500:TestRate=5");
 ```
 Input variables and training set were defined before. This method specifies architecture of the neural network and its training parameters. A complete list of supported options can be found on p. 97, 98 of the manual. Here is a description of the options used in the example:
-  * `VarTransform=Norm` All input variables are normalised, i.e. linearly transformed to occupy the range [-1, 1]. Neural networks do not like when an input spans over a large range.
+  * `VarTransform=Norm` All input variables are normalised, i.e. linearly transformed to occupy the range [-1, 1]. Neural networks do not like when an input spans over a large range. TMVA can also perform more advanced preprocessing of input variables, for instance, decorrelation or principal component analysis.
   * `HiddenLayers=20` The network contains a single hidden layer with 20 neurons in it. One can have more than one hidden layer, separating numbers of neurons in each by commas (e.g. `HiddenLayers=10,5`).
   * `NeuronType=tanh` The activation function in neurons in the hidden layer is hyperbolic tangent.
   * `TrainingMethod=BP` The training will be done with the backpropagation algorithm, using the gradient descent method.
@@ -87,3 +87,35 @@ Input variables and training set were defined before. This method specifies arch
   * `TestRate=5` Every 5th epoch the loss function will be evaluated on the testing set, and the value will be stored for future examination.
 
 As training proceeds, the learning rate is decreased by scaling it by the decay rate: `learningRate *= (1 - decayRate)`. The two rates are crucial parameters of the algorithm and can impact quality of training drastically. The default values (0.02 and 0.01 respectively) used by TMVA are reasonable for sequential training and thus are left unchanged.
+
+
+### Step 6. Train the neural network and test its performance
+
+Add the following code:
+```C++
+factory.TrainAllMethods();
+factory.TestAllMethods();
+factory.EvaluateAllMethods();
+```
+It instructs the factory to train all methods booked so far and evaluate their performance. `TestAllMethods` performs basic evaluation only, while `EvaluateAllMethods` produces a number of additional control histrograms (e.g. the ROC curve).
+
+
+### Run the program
+
+At this point the program is ready to be run for the first time. Start it. The execution will take about a minute, with most of the time spent in training.
+
+TMVA prints some useful information in the standard output. It includes comments about transformations of input variables, linear correlations between them, ranking of inputs (which is very naive and usually should not be trusted, though), linear correlations between inputs and MVA response, signal efficiencies at few working points corresponding to predefined background efficiencies, area under the ROC curve, and other details.
+
+Check the content of the current directory. The program created a subdirectory `weights/`. The subdirectory contains an XML file with a complete definition of the constructed neural network, which can be loaded in TMVA and used to apply the neural network to new events (and this will be covered in the second part of the tutorial). It is also saved in a *.C file to be used without TMVA.
+
+The program also created file `infoTutorialTrain.root` in the current directory. Open it in a `TBrowser` and inspect the content. You can find correlation matrices for inputs and 1D and 2D distributions of signal and background over inputs (in the subdirectory `InputVariables_Id/`). Control plots specific to the neural network are placed in the subdirectory `Method_MLP/TutorialTrain_BP/`. Two groups of them are especially interesting:
+  * `estimatorHistTrain` and `estimatorHistTest` show the evolution of the loss calculated on the training and testing sets respectively. These plots should always be checked to verify that the neural network has not overfit (in case of which the loss calculated on the testing set starts to grow at some point).
+  * `MVA_TutorialTrain_BP_rejBvsS` is the ROC curve constructed on the testing set (the one from the testing set is called like `*_trainingRejBvsS`, but it is of less interest). The ROC curve completely describes performance of a binary discriminator and should usually be reported.
+
+TMVA comes with several scripts that produce (arguably) nicely decorated plots of various kinds from the ROOT file. The complete list of scripts is provided at p. 32. You can try running the following:
+```
+root -q -b "$ROOTSYS/tmva/test/variables.C(\"infoTutorialTrain.root\")"
+root -q -b "$ROOTSYS/tmva/test/mvas.C(\"infoTutorialTrain.root\", 3)"
+root -q -b "$ROOTSYS/tmva/test/efficiencies.C(\"infoTutorialTrain.root\")"
+```
+The produced figures are saved in the `plots/` subdirectory.
