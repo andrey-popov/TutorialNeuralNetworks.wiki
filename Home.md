@@ -112,7 +112,7 @@ The program also created file `infoTutorialTrain.root` in the current directory.
   * `estimatorHistTrain` and `estimatorHistTest` show the evolution of the loss calculated on the training and testing sets respectively. These plots should always be checked to verify that the neural network has not overfit (in case of which the loss calculated on the testing set starts to grow at some point).
   * `MVA_TutorialTrain_BP_rejBvsS` is the ROC curve constructed on the testing set (the one from the testing set is called like `*_trainingRejBvsS`, but it is of less interest). The ROC curve completely describes performance of a binary discriminator and should usually be reported.
 
-TMVA comes with several scripts that produce (arguably) nicely decorated plots of various kinds from the ROOT file. The complete list of scripts is provided at p. 32. You can try running the following:
+TMVA comes with several scripts that produce (arguably) nicely decorated plots of various kinds from the ROOT file. The complete list of scripts is provided at p. 32, 34. You can try running the following:
 ```
 root -q -b "$ROOTSYS/tmva/test/variables.C(\"infoTutorialTrain.root\")"
 root -q -b "$ROOTSYS/tmva/test/mvas.C(\"infoTutorialTrain.root\", 3)"
