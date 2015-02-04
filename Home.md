@@ -66,3 +66,24 @@ factory.PrepareTrainingAndTestTree("", "NormMode=EqualNumEvents");
 It makes the factory read the training and testing sets (or split the only given set in two), evaluate expressions in input variables, and store results internally. The first argument defines a preselection cut (we do not apply any). The second argument is the list of parameters. If the data were not split into training and testing sets, the splitting is performed now, and the parameters specify how it is done; details are in section 3.1.4. Since we provided separate trees for the two sets, there is no need for the splitting.
 
 The only parameter set in the example demands that signal and background events in the training set are independently reweighted such that the total signal normalisation equals the one of the background. Such symmetrisation usually improves performance of the classification.
+
+
+### Step 5. Book a backpropagation neural network
+
+Copy the following code to “book” a neural network with backpropagation:
+```C++
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP",
+ "VarTransform=Norm:TrainingMethod=BP:NeuronType=tanh:HiddenLayers=20:EstimatorType=CE:"
+ "BPMode=sequential:NCycles=500:TestRate=5");
+```
+Input variables and training set were defined before. This method specifies architecture of the neural network and its training parameters. A complete list of supported options can be found on p. 97, 98 of the manual. Here is a description of the options used in the example:
+  * `VarTransform=Norm` All input variables are normalised, i.e. linearly transformed to occupy the range [-1, 1]. Neural networks do not like when an input spans over a large range.
+  * `HiddenLayers=20` The network contains a single hidden layer with 20 neurons in it. One can have more than one hidden layer, separating numbers of neurons in each by commas (e.g. `HiddenLayers=10,5`).
+  * `NeuronType=tanh` The activation function in neurons in the hidden layer is hyperbolic tangent.
+  * `TrainingMethod=BP` The training will be done with the backpropagation algorithm, using the gradient descent method.
+  * `EstimatorType=CE` Cross-entropy will be used as the loss function. For classification problems it is usually considered a better option than the default mean squared error.
+  * `BPMode=sequential` Sequential training will be used (instead of batch one).
+  * `NCycles=500` The training will last for 500 epochs.
+  * `TestRate=5` Every 5th epoch the loss function will be evaluated on the testing set, and the value will be stored for future examination.
+
+As training proceeds, the learning rate is decreased by scaling it by the decay rate: `learningRate *= (1 - decayRate)`. The two rates are crucial parameters of the algorithm and can impact quality of training drastically. The default values (0.02 and 0.01 respectively) used by TMVA are reasonable for sequential training and thus are left unchanged.
