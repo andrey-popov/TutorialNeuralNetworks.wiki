@@ -140,3 +140,56 @@ factory.BookMethod(TMVA::Types::kLikelihood, jobName + "_Likelihood");
 ### Run the final program
 
 The program is complete now. Run it. Inspect its standard output and run the four TMVA scripts to produce some plots.
+
+
+## Applying existing neural network
+
+Open file `read.C`. As in the previous part of the tutorial, you will be filling missing parts in the file. A completed example is in `reader_Example.C`.
+
+
+### Step 1: Create a TMVA reader
+
+Copy the line below. The reader will accumulate information about input variables used and “booked” MVA methods.
+```C++
+TMVA::Reader reader("Color=True");
+```
+
+
+### Step 2: Specify input variables
+
+Provide buffers that will contain values of input variables for each event:
+```C++
+reader.AddVariable("glb_Charge_Lep", &glb_Charge_Lep);
+reader.AddVariable("glb_Sphericity", &glb_Sphericity);
+reader.AddVariable("abs(tHq_Eta_Recoil)", &abs_tHq_Eta_Recoil);
+reader.AddVariable("tHq_NumBTag_Higgs", &tHq_NumBTag_Higgs);
+reader.AddVariable("log(tHq_Pt_Higgs)", &log_tHq_Pt_Higgs);
+reader.AddVariable("log(tHq_Pt_Recoil)", &log_tHq_Pt_Recoil);
+reader.AddVariable("tt_DeltaR_Light", &tt_DeltaR_Light);
+reader.AddVariable("log(tt_Mass_TopHad)", &log_tt_Mass_TopHad);
+reader.AddVariable("tt_NumPassBTag_Light", &tt_NumPassBTag_Light);
+```
+The names of variables and their order must be exactly the same as in training. Buffers can only be of type `Float_t` or `Int_t`.
+
+
+### Step 3. Load the neural network with backpropagation
+
+Load the neural network trained with backpropagation in the previous part of the tutorial.
+```C++
+reader.BookMVA("TutorialTrain_BP", "weights/TutorialTrain_TutorialTrain_BP.weights.xml");
+```
+The neural network is described in the XML file. The first argument provides a user-defined label to identify the MVA method; it is allowed from the label given to `TMVA::Factory::BookMVA` for training. Several MVA methods can be “booked” for same reader.
+
+
+### Step 4. Calculate response of the neural network
+
+Copy this line to calculate response of the neural network loaded at the previous step:
+```C++
+double const response = reader.EvaluateMVA("TutorialTrain_BP");
+```
+The input variables are read from the buffers set in step 2.
+
+
+### Run the program
+
+Run the program. TMVA prints a short log in the standard output. The result of the program is the plot `sgnResponse.png` in the current directory.
