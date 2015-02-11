@@ -25,4 +25,9 @@ learningRate0 / (1 + t / T)
 ```
 where `learningRate0` and `T` are parameters of the algorithm. Such schedule matches the requirements of the Robbins-Monro algorithm.
 
-The default learning and decay rates are optimised for sequential learning and will lead to a poor performance with batch learning.
+The default learning and decay rates are optimised for sequential learning and will lead to a poor performance in the batch mode.
+
+
+### Training modes with BFGS algorithm
+
+Training with the BFGS algorithm is always performed in the batch mode, as can be seen from [this loop](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L661) in a method that is called (indirectly) from [`BFGSMinimize`](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L661). Training mode requested in parameters of the method is ignored, so there is no risk to accidentally run BFGS training in the sequential mode (which is set by default).
