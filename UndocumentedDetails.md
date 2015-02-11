@@ -28,6 +28,11 @@ where `learningRate0` and `T` are parameters of the algorithm. Such schedule mat
 The default learning and decay rates are optimised for sequential learning and will lead to a poor performance in the batch mode.
 
 
+### Normalisation of the loss function in batch learning
+
+The loss function is not always normalised by the number of events used for batch training. If it is not done, the learning rate used in the backpropagation algorithm should be rescaled accordingly. However, in the TMVA implementation the loss function is effectively normalised. In batch training weights are updated with the help of methods [`TNeuron::UpdateSynapsesBatch`](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/TNeuron.cxx#L220) and [`TNeuron::AdjustSynapseWeights`](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/TNeuron.cxx#L259); the latter method calls [`TSynapse::AdjustWeight`](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/TSynapse.cxx#L96) for each weight (“synapse”), which [normalises](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/TSynapse.cxx#L99) the total shift of the weight by the accumulated number of one-event corrections.
+
+
 ### Training modes with BFGS algorithm
 
 Training with the BFGS algorithm is always performed in the batch mode, as can be seen from [this loop](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L661) in a method that is called (indirectly) from [`BFGSMinimize`](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L661). Training mode requested in parameters of the method is ignored, so there is no risk to accidentally run BFGS training in the sequential mode (which is set by default).
