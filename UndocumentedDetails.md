@@ -44,4 +44,4 @@ Training with the BFGS algorithm is always performed in the batch mode, as can b
 
 ### Epoch of the backpropagation algorithm
 
-Except for when the importance sampling is enabled, at every epoch all events in the training set are utilised, as can be seen [here](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L1089). Therefore, batch and sequential training with same number of epoch require approximately same time.
+Except for when the importance sampling is enabled, at every epoch all events in the training set are utilised, as can be seen [here](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L1089). Therefore, batch and sequential training with same number of epochs require similar amounts of time.
