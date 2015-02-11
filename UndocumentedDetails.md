@@ -42,6 +42,6 @@ Thanks to the normalisation, the optimal learning rate for batch learning is rou
 Training with the BFGS algorithm is always performed in the batch mode, as can be seen from [this loop](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L661) in a method that is called (indirectly) from [`BFGSMinimize`](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L661). Training mode requested in parameters of the method is ignored, so there is no risk to accidentally run BFGS training in the sequential mode (which is set by default).
 
 
-### Definition of an epoch of the backpropagation algorithm
+### Epoch of the backpropagation algorithm
 
 Except for when the importance sampling is enabled, at every epoch all events in the training set are utilised, as can be seen [here](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/MethodMLP.cxx#L1089). Therefore, batch and sequential training with same number of epoch require approximately same time.
