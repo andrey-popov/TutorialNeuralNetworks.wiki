@@ -128,9 +128,51 @@ root -q -b "$ROOTSYS/tmva/test/annconvergencetest.C(\"infoTutorialTrain.root\")"
 The produced figures are saved in the `plots/` subdirectory.
 
 
+### Play with parameters
+
+Try changing the learning rate schedule. Commend out the `BookMethod` statement you added at step 5, and add the following lines:
+```C++
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP_Default",
+ "VarTransform=Norm:TrainingMethod=BP:NeuronType=tanh:HiddenLayers=10:"
+ "EstimatorType=CE:BPMode=sequential:NCycles=500:TestRate=10:"
+ "LearningRate=0.02:DecayRate=0.01");
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP_ConstantRate",
+ "VarTransform=Norm:TrainingMethod=BP:NeuronType=tanh:HiddenLayers=10:"
+ "EstimatorType=CE:BPMode=sequential:NCycles=500:TestRate=10:"
+ "LearningRate=0.02:DecayRate=0.");
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP_FastRateDecay",
+ "VarTransform=Norm:TrainingMethod=BP:NeuronType=tanh:HiddenLayers=10:"
+ "EstimatorType=CE:BPMode=sequential:NCycles=500:TestRate=10:"
+ "LearningRate=0.02:DecayRate=0.1");
+```
+Same factory can handle several MVA methods, in this case three methods are “booked”. We use a smaller number of neurons in the hidden layer to speed up the training. Note the two new parameters added: `LearningRate` and `DecayRate`. The only difference between the neural networks (apart from names) is the decay rate used: the default value is set for the first network, in the second network the decrease of the learning rate is disabled, so the training is done with constant learning rate, in the third case the learning rate is decreased much faster than in the default schedule.
+
+Run the program to train the neural networks. When the training is over, open the file `infoTutorialTrain.root` in a `TBrowser` and expect histograms with evolution of training and testing losses. Note that when training with a constant (and relatively large) learning rate the testing loss fluctuates a lot event after hundred of epochs. On the other hand, when the learning rate decreases rapidly, the losses reach constant values very fast, which here indicates that the training stops at midway because the steps become too small.
+
+Now remove or comment out the three neural networks just tried and add several networks that differ in the number of neuron in the hidden layer:
+```C++
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP_20",
+ "VarTransform=Norm:TrainingMethod=BP:NeuronType=tanh:HiddenLayers=20:"
+ "EstimatorType=CE:BPMode=sequential:NCycles=500:TestRate=10");
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP_2",
+ "VarTransform=Norm:TrainingMethod=BP:NeuronType=tanh:HiddenLayers=2:"
+ "EstimatorType=CE:BPMode=sequential:NCycles=500:TestRate=10");
+factory.BookMethod(TMVA::Types::kMLP, jobName + "_BP_50",
+ "VarTransform=Norm:TrainingMethod=BP:NeuronType=tanh:HiddenLayers=50:"
+ "EstimatorType=CE:BPMode=sequential:NCycles=500:TestRate=10");
+```
+Train the neural networks (this will take few minutes) and plot their ROC curves with the command
+```
+root -q -b "$ROOTSYS/tmva/test/efficiencies.C(\"infoTutorialTrain.root\")"
+```
+Note how performance differs.
+
+It is worth mentioning that if a part of data is used to optimise parameters of neural networks, such as the architecture or the learning rate schedule, these data must not be used to evaluate the final performance (say produce histograms that you will fit in the last step of your analysis).
+
+
 ### Step 7. Add a BFGS neural network and a projective likelihood discriminator
 
-Same factory can include several MVA methods. Add a neural network trained with the BFGS algorithm with weight decay regularisation:
+Remove the neural networks we used to play with parameters and uncomment the backpropagation network from step 5. Now add to the program a neural network trained with the BFGS algorithm with weight decay regularisation:
 ```C++
 factory.BookMethod(TMVA::Types::kMLP, jobName + "_BFGS_WeightDecay",
  "VarTransform=Norm:TrainingMethod=BFGS:NeuronType=tanh:HiddenLayers=20:EstimatorType=CE:"
