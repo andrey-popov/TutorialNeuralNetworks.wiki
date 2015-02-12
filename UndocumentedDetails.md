@@ -57,7 +57,7 @@ Weight decay is enabled with the `UseRegulator` parameter. From the source code 
 In TMVA several classes are responsible for handling training and testing datasets. They are `DataSet`, `DataSetInfo`, `DataSetFactory`, `DataSetManager`.
 
 
-### Rescaling of event weights in the `EqualNumEvents` mode
+### Event weights in the `EqualNumEvents` mode
 
 When the normalisation mode `EqualNumEvents` is used, weights of signal events are rescaled such that they equal 1 on average. Weights of background events (or each class of background independently if there are more than one) are [rescaled](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/DataSetFactory.cxx#L1506) to get the same sum of weights as in signal. If the numbers of (unweighted) events in signal and background classes are not the same, the average background event weight will differ from 1 and hence also the overall average weight. It will then affect the optimal learning rate.
 
