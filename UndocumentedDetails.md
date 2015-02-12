@@ -27,7 +27,7 @@ where `learningRate0` and `T` are parameters of the algorithm. Such schedule mat
 
 It is worth noting, however, that the choice of learning rate is a difficult problem, and in general case a change of weights should not depend on the value of the gradient of the loss function at all, as discussed [here](ftp://ftp.sas.com/pub/neural/FAQ2.html#A_learn_rate).
 
-The default schedule of the learning rate in TMVA is optimised for sequential learning (assuming all inputs are roughly in the range [-1, 1]) and will lead to a poor performance in the batch mode.
+The default schedule of the learning rate in TMVA is optimised for sequential learning (assuming all inputs are roughly in the range [-1, 1] and the average event weight is 1) and will lead to a poor performance in the batch mode.
 
 
 ### Normalisation of the loss function in batch learning
@@ -50,3 +50,15 @@ Except for when the importance sampling is enabled, at every epoch all events in
 ### Weight decay
 
 Weight decay is enabled with the `UseRegulator` parameter. From the source code it seems that the weight decay method is implemented for BFGS training only.
+
+
+## Datasets
+
+In TMVA several classes are responsible for handling training and testing datasets. They are `DataSet`, `DataSetInfo`, `DataSetFactory`, `DataSetManager`.
+
+
+### Rescaling of event weights in the `EqualNumEvents` mode
+
+When the normalisation mode `EqualNumEvents` is used, weights of signal events are rescaled such that they equal 1 on average. Weights of background events (or each class of background independently if there are more than one) are [rescaled](https://github.com/root-mirror/root/blob/v6-02-04/tmva/src/DataSetFactory.cxx#L1506) to get the same sum of weights as in signal. If the numbers of (unweighted) events in signal and background classes are not the same, the average background event weight will differ from 1 and hence also the overall average weight. It will then affect the optimal learning rate.
+
+Note that only weights of events in the training set are rescaled, while events in the test set are not modified. As a result, the effective composition (in terms of amount of signal and background) of the two sets can differ, which would affect the value of the loss function. Depending on the balance between original weights of signal and background events, one can obtain any ratio of losses calculated on the two sets. In particular, the test loss might happen to be smaller than the training loss.
